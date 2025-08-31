@@ -27,43 +27,17 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects }) => {
     textureLoader.setCrossOrigin('anonymous');
 
     projects.forEach((project, i) => {
-        const element = document.createElement('div');
-        element.style.width = '200px';
-        element.style.height = '200px';
-        element.style.background = 'rgba(0,0,0,0.7)';
-        element.style.border = '1px solid rgba(127,255,255,0.25)';
-        element.style.borderRadius = '50%';
-        element.style.overflow = 'hidden';
-        element.style.cursor = 'pointer';
+      const texture = textureLoader.load(project.image.src, (tex) => {
+        tex.needsUpdate = true;
+      });
+      const material = new THREE.MeshBasicMaterial({ map: texture, transparent: true, side: THREE.DoubleSide });
+      const geometry = new THREE.CircleGeometry(100, 64);
+      const object = new THREE.Mesh(geometry, material);
 
-        const img = document.createElement('img');
-        img.src = project.image.src;
-        img.style.width = '100%';
-        img.style.height = '100%';
-        img.style.objectFit = 'cover';
-        img.style.borderRadius = '50%';
-        element.appendChild(img);
-        
-        const title = document.createElement('div');
-        title.style.position = 'absolute';
-        title.style.bottom = '20px';
-        title.style.width = '100%';
-        title.style.textAlign = 'center';
-        title.style.color = '#fff';
-        title.style.fontSize = '16px';
-        title.textContent = project.title;
-        element.appendChild(title);
-        
-        const texture = new THREE.CanvasTexture(element);
-        
-        const material = new THREE.MeshBasicMaterial({ map: texture, transparent: true });
-        const geometry = new THREE.CircleGeometry(100, 64);
-        const object = new THREE.Mesh(geometry, material);
-
-        object.userData = { url: project.liveLink };
-        
-        scene.add(object);
-        objects.current.push(object);
+      object.userData = { url: project.liveLink };
+      
+      scene.add(object);
+      objects.current.push(object);
     });
 
     // Sphere
@@ -72,7 +46,7 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects }) => {
         const phi = Math.acos(-1 + (2 * i) / l);
         const theta = Math.sqrt(l * Math.PI) * phi;
         const object = new THREE.Object3D();
-        object.position.setFromSphericalCoords(600, phi, theta);
+        object.position.setFromSphericalCoords(400, phi, theta);
         vector.copy(object.position).multiplyScalar(2);
         object.lookAt(vector);
         targets.sphere.push(object);
@@ -104,7 +78,8 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects }) => {
         window.open(intersects[0].object.userData.url, '_blank');
       }
     }
-    mountRef.current.addEventListener('click', onClick);
+    const currentMount = mountRef.current;
+    currentMount.addEventListener('click', onClick);
 
 
     let mouseX = 0, mouseY = 0;
@@ -114,7 +89,7 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects }) => {
         mouseX = (event.clientX - rect.left - rect.width / 2) * 0.5;
         mouseY = (event.clientY - rect.top - rect.height / 2) * 0.5;
     }
-    mountRef.current.addEventListener('mousemove', onMouseMove);
+    currentMount.addEventListener('mousemove', onMouseMove);
     
     function transform(targets: THREE.Object3D[], duration: number) {
         for (let i = 0; i < objects.current.length; i++) {
@@ -159,10 +134,10 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects }) => {
 
     return () => {
       window.removeEventListener('resize', onWindowResize);
-      if(mountRef.current) {
-        mountRef.current.removeEventListener('click', onClick);
-        mountRef.current.removeEventListener('mousemove', onMouseMove);
-        mountRef.current.removeChild(renderer.domElement);
+      if(currentMount) {
+        currentMount.removeEventListener('click', onClick);
+        currentMount.removeEventListener('mousemove', onMouseMove);
+        currentMount.removeChild(renderer.domElement);
       }
     };
   }, [projects]);
