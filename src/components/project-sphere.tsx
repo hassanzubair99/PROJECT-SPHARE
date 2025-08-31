@@ -25,7 +25,6 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects }) => {
     renderer.setPixelRatio(window.devicePixelRatio);
     currentMount.appendChild(renderer.domElement);
     
-    // Particle system for the background sphere
     const particleCount = 5000;
     const particles = new THREE.BufferGeometry();
     const positions = new Float32Array(particleCount * 3);
@@ -33,21 +32,24 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects }) => {
     const color = new THREE.Color();
 
     for (let i = 0; i < particleCount; i++) {
-        const phi = Math.acos(-1 + (2 * i) / particleCount);
-        const theta = Math.sqrt(particleCount * Math.PI) * phi;
+        const i3 = i * 3;
+        const radius = 1.5;
+        const u = Math.random();
+        const v = Math.random();
+        const theta = u * 2.0 * Math.PI;
+        const phi = Math.acos(2.0 * v - 1.0);
+        const x = radius * Math.sin(phi) * Math.cos(theta);
+        const y = radius * Math.sin(phi) * Math.sin(theta);
+        const z = radius * Math.cos(phi);
         
-        const x = 1.5 * Math.cos(theta) * Math.sin(phi);
-        const y = 1.5 * Math.sin(theta) * Math.sin(phi);
-        const z = 1.5 * Math.cos(phi);
-
-        positions[i * 3] = x;
-        positions[i * 3 + 1] = y;
-        positions[i * 3 + 2] = z;
+        positions[i3] = x;
+        positions[i3 + 1] = y;
+        positions[i3 + 2] = z;
         
         color.setHSL(0.7 + Math.random() * 0.1, 0.7, 0.5 + Math.random() * 0.2);
-        colors[i * 3] = color.r;
-        colors[i * 3 + 1] = color.g;
-        colors[i * 3 + 2] = color.b;
+        colors[i3] = color.r;
+        colors[i3 + 1] = color.g;
+        colors[i3 + 2] = color.b;
     }
 
     particles.setAttribute('position', new THREE.BufferAttribute(positions, 3));
@@ -63,8 +65,6 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects }) => {
     const particleSystem = new THREE.Points(particles, particleMaterial);
     scene.add(particleSystem);
 
-
-    // Project dots
     const projectGroup = new THREE.Group();
     scene.add(projectGroup);
 
@@ -86,15 +86,41 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects }) => {
     });
 
     const raycaster = new THREE.Raycaster();
-    const mouse = new THREE.Vector2(-100, -100); // Initialize off-screen
+    const mouse = new THREE.Vector2(-100, -100);
     let intersected: THREE.Object3D | null = null;
+    let isMouseDown = false;
+    let lastMousePosition = { x: 0, y: 0 };
+    
+    const onMouseDown = (event: MouseEvent) => {
+        isMouseDown = true;
+        lastMousePosition = { x: event.clientX, y: event.clientY };
+    }
+
+    const onMouseUp = () => {
+        isMouseDown = false;
+    }
     
     const onMouseMove = (event: MouseEvent) => {
       if (!currentMount) return;
       const rect = currentMount.getBoundingClientRect();
-      mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-      mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
-      setTooltipPosition({ x: event.clientX, y: event.clientY });
+      const currentMouseX = event.clientX;
+      const currentMouseY = event.clientY;
+
+      mouse.x = ((currentMouseX - rect.left) / rect.width) * 2 - 1;
+      mouse.y = -((currentMouseY - rect.top) / rect.height) * 2 + 1;
+      setTooltipPosition({ x: currentMouseX, y: currentMouseY });
+
+      if (isMouseDown) {
+          const deltaX = currentMouseX - lastMousePosition.x;
+          const deltaY = currentMouseY - lastMousePosition.y;
+
+          projectGroup.rotation.y += deltaX * 0.005;
+          projectGroup.rotation.x += deltaY * 0.005;
+          particleSystem.rotation.y += deltaX * 0.005;
+          particleSystem.rotation.x += deltaY * 0.005;
+
+          lastMousePosition = { x: currentMouseX, y: currentMouseY };
+      }
     };
 
     const onClick = () => {
@@ -103,6 +129,9 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects }) => {
         }
     }
     
+    currentMount.addEventListener('mousedown', onMouseDown);
+    currentMount.addEventListener('mouseup', onMouseUp);
+    currentMount.addEventListener('mouseleave', onMouseUp);
     currentMount.addEventListener('mousemove', onMouseMove);
     currentMount.addEventListener('click', onClick);
 
@@ -119,14 +148,15 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects }) => {
     const animate = () => {
         animationFrameId = requestAnimationFrame(animate);
         
-        // Rotate based on mouse position
-        const targetRotationY = mouse.x * 0.5;
-        const targetRotationX = mouse.y * 0.5;
+        if (!isMouseDown) {
+          const targetRotationY = mouse.x * 0.2;
+          const targetRotationX = mouse.y * 0.2;
 
-        particleSystem.rotation.y += (targetRotationY - particleSystem.rotation.y) * 0.05;
-        particleSystem.rotation.x += (targetRotationX - particleSystem.rotation.x) * 0.05;
-        projectGroup.rotation.y += (targetRotationY - projectGroup.rotation.y) * 0.05;
-        projectGroup.rotation.x += (targetRotationX - projectGroup.rotation.x) * 0.05;
+          particleSystem.rotation.y += (targetRotationY - particleSystem.rotation.y) * 0.02;
+          particleSystem.rotation.x += (targetRotationX - particleSystem.rotation.x) * 0.02;
+          projectGroup.rotation.y += (targetRotationY - projectGroup.rotation.y) * 0.02;
+          projectGroup.rotation.x += (targetRotationX - projectGroup.rotation.x) * 0.02;
+        }
 
 
         raycaster.setFromCamera(mouse, camera);
@@ -158,6 +188,9 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects }) => {
       cancelAnimationFrame(animationFrameId);
       window.removeEventListener('resize', onWindowResize);
       if(currentMount) {
+        currentMount.removeEventListener('mousedown', onMouseDown);
+        currentMount.removeEventListener('mouseup', onMouseUp);
+        currentMount.removeEventListener('mouseleave', onMouseUp);
         currentMount.removeEventListener('mousemove', onMouseMove);
         currentMount.removeEventListener('click', onClick);
         if (renderer.domElement.parentNode === currentMount) {
@@ -168,7 +201,7 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects }) => {
   }, [projects]);
 
   return (
-    <div ref={mountRef} className="w-full h-full relative">
+    <div ref={mountRef} className="w-full h-full relative cursor-grab active:cursor-grabbing">
       {activeProject && (
         <div 
           className="absolute p-2 bg-popover text-popover-foreground rounded-md shadow-lg pointer-events-none"
