@@ -38,6 +38,12 @@ const PixelatedText: React.FC<PixelatedTextProps> = ({ text, className }) => {
       ctx.font = `bold ${fontSize}px ${getComputedStyle(parent).fontFamily}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
+      
+      // Get text color from parent element
+      const computedStyle = getComputedStyle(parent);
+      const textColor = computedStyle.color;
+      ctx.fillStyle = textColor;
+
 
       const metrics = ctx.measureText(textToDraw);
       const textWidth = metrics.width;
@@ -68,6 +74,9 @@ const PixelatedText: React.FC<PixelatedTextProps> = ({ text, className }) => {
 
       if (pixelSize === 1 && animationFrameId.current) {
          cancelAnimationFrame(animationFrameId.current);
+         // Keep the final text rendered
+         ctx.clearRect(0, 0, width, height);
+         ctx.fillText(textToDraw, x, y);
       }
     };
 
