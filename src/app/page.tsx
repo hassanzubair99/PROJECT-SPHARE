@@ -1,3 +1,4 @@
+
 import ProjectSphere from "@/components/project-sphere";
 
 const projects = [
@@ -65,6 +66,28 @@ const projects = [
       width: 400,
       height: 300,
       "data-ai-hint": "todo list",
+    },
+  },
+  {
+    title: "Snake Game",
+    liveLink: "https://snake-game-one-beta-99.vercel.app/",
+    image: {
+      src: "https://picsum.photos/400/300",
+      alt: "Snake Game",
+      width: 400,
+      height: 300,
+      "data-ai-hint": "snake game",
+    },
+  },
+  {
+    title: "Prompt Mastering",
+    liveLink: "https://prompt-mastering.vercel.app/",
+    image: {
+      src: "https://picsum.photos/400/300",
+      alt: "Prompt Mastering",
+      width: 400,
+      height: 300,
+      "data-ai-hint": "ai prompt",
     },
   },
 ];
