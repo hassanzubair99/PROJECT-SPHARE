@@ -25,9 +25,6 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects }) => {
     const objects: THREE.Object3D[] = [];
     const targets = { sphere: [] as THREE.Object3D[] };
 
-    const textureLoader = new THREE.TextureLoader();
-    textureLoader.setCrossOrigin('anonymous');
-
     const lineMaterial = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.2 });
     const lineGeometry = new THREE.BufferGeometry();
     const linePositions = new Float32Array(projects.length * projects.length * 3);
@@ -35,12 +32,8 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects }) => {
     scene.add(lines);
 
     projects.forEach((project) => {
-      const texture = textureLoader.load(project.image.src, undefined, undefined, (err) => {
-        console.error('An error happened.', err)
-      });
-      texture.colorSpace = THREE.SRGBColorSpace;
-      const material = new THREE.MeshBasicMaterial({ map: texture, transparent: true, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
-      const geometry = new THREE.PlaneGeometry(200, 150);
+      const material = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+      const geometry = new THREE.SphereGeometry(15, 32, 32); // Using SphereGeometry
       const object = new THREE.Mesh(geometry, material);
       object.userData = { url: project.liveLink };
       scene.add(object);
