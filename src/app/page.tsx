@@ -1,18 +1,91 @@
-import SphereWeaver from "@/components/sphere-weaver";
+import ProjectCard from "@/components/project-card";
+
+const projects = [
+  {
+    title: "🍳 Recipes App",
+    liveLink: "https://recipies-jade.vercel.app/",
+    image: {
+      src: "https://picsum.photos/400/300",
+      alt: "Recipes App",
+      width: 400,
+      height: 300,
+      "data-ai-hint": "food recipe",
+    },
+  },
+  {
+    title: "🛒 E-Commerce Website",
+    liveLink: "https://e-commerce-zeta-one-62.vercel.app/",
+    image: {
+      src: "https://picsum.photos/400/300",
+      alt: "E-Commerce Website",
+      width: 400,
+      height: 300,
+      "data-ai-hint": "online shopping",
+    },
+  },
+  {
+    title: "🌐 Net Speed Checker",
+    liveLink: "https://net-speed-checker.vercel.app/",
+    image: {
+      src: "https://picsum.photos/400/300",
+      alt: "Net Speed Checker",
+      width: 400,
+      height: 300,
+      "data-ai-hint": "internet speed",
+    },
+  },
+  {
+    title: "🎵 Spotify Clone",
+    liveLink: "https://spotify-clone-hteg.vercel.app/home",
+    image: {
+      src: "https://picsum.photos/400/300",
+      alt: "Spotify Clone",
+      width: 400,
+      height: 300,
+      "data-ai-hint": "music player",
+    },
+  },
+  {
+    title: "✅ Animated To-Do List",
+    liveLink: "https://todolist-animated.vercel.app/",
+    image: {
+      src: "https://picsum.photos/400/300",
+      alt: "Animated To-Do List",
+      width: 400,
+      height: 300,
+      "data-ai-hint": "task list",
+    },
+  },
+  {
+    title: "🎓 Kidz Knowledge Learning App",
+    liveLink: "https://kidz-knowledge.vercel.app/",
+    image: {
+      src: "https://picsum.photos/400/300",
+      alt: "Kidz Knowledge Learning App",
+      width: 400,
+      height: 300,
+      "data-ai-hint": "kids learning",
+    },
+  },
+];
 
 export default function Home() {
   return (
-    <main className="flex h-screen w-full flex-col items-center justify-center bg-background p-4">
-      <div className="flex w-full max-w-4xl flex-col items-center gap-6">
-        <div className="text-center">
-            <h1 className="font-headline text-4xl font-bold tracking-tight text-primary-foreground sm:text-5xl md:text-6xl">
-            Sphere Weaver
-            </h1>
-            <p className="mt-3 text-lg text-muted-foreground">
-            An interactive 3D particle sphere. Drag to rotate, or use the controls to customize the animation.
-            </p>
+    <main className="min-h-screen bg-background text-foreground">
+      <div className="container mx-auto px-4 py-12">
+        <div className="text-center mb-12">
+          <h1 className="text-4xl md:text-5xl font-bold text-primary mb-2">
+            My Projects
+          </h1>
+          <p className="text-lg text-muted-foreground">
+            A collection of my recent work.
+          </p>
         </div>
-        <SphereWeaver />
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {projects.map((project, index) => (
+            <ProjectCard key={index} project={project} />
+          ))}
+        </div>
       </div>
     </main>
   );
