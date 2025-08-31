@@ -17,19 +17,21 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects, onActiveProject
 
   useEffect(() => {
     const updateThemeColors = () => {
-      const primary = getComputedStyle(document.documentElement).getPropertyValue('--primary');
-      const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent');
+      const style = getComputedStyle(document.documentElement);
+      const primary = style.getPropertyValue('--primary').trim();
+      const accent = style.getPropertyValue('--accent').trim();
       setThemeColors({ primary, accent });
     };
 
     updateThemeColors();
 
     const observer = new MutationObserver((mutations) => {
-      mutations.forEach((mutation) => {
+      for (const mutation of mutations) {
         if (mutation.type === 'attributes' && mutation.attributeName === 'style') {
           updateThemeColors();
+          return;
         }
-      });
+      }
     });
 
     observer.observe(document.documentElement, { attributes: true });
@@ -38,7 +40,7 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects, onActiveProject
   }, []);
 
   useEffect(() => {
-    if (!mountRef.current || !themeColors.primary) return;
+    if (!mountRef.current || !themeColors.primary || !themeColors.accent) return;
 
     const currentMount = mountRef.current;
     const scene = new THREE.Scene();
@@ -98,7 +100,6 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects, onActiveProject
     const geometry = new THREE.SphereGeometry(0.05, 16, 16);
     
     const primaryThreeColor = new THREE.Color(`hsl(${themeColors.primary})`);
-    const material = new THREE.MeshBasicMaterial({ color: primaryThreeColor });
 
     projects.forEach((project, i) => {
       const phi = Math.acos(-1 + (2 * i) / projects.length);
@@ -108,7 +109,7 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects, onActiveProject
       const y = 1.5 * Math.sin(theta) * Math.sin(phi);
       const z = 1.5 * Math.cos(phi);
 
-      const sphereMaterial = material.clone() as THREE.MeshBasicMaterial;
+      const sphereMaterial = new THREE.MeshBasicMaterial({ color: primaryThreeColor });
       const sphere = new THREE.Mesh(geometry, sphereMaterial);
       sphere.position.set(x, y, z);
       sphere.userData = { project };
@@ -120,14 +121,19 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects, onActiveProject
     let intersected: THREE.Object3D | null = null;
     let isMouseDown = false;
     let lastMousePosition = { x: 0, y: 0 };
+    let hasDragged = false;
     
     const onMouseDown = (event: MouseEvent) => {
         isMouseDown = true;
         isAutoRotating.current = false;
+        hasDragged = false;
         lastMousePosition = { x: event.clientX, y: event.clientY };
     }
 
     const onMouseUp = () => {
+        if (isMouseDown && !hasDragged) {
+            onClick();
+        }
         isMouseDown = false;
     }
     
@@ -144,6 +150,10 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects, onActiveProject
           const deltaX = currentMouseX - lastMousePosition.x;
           const deltaY = currentMouseY - lastMousePosition.y;
 
+          if (Math.abs(deltaX) > 2 || Math.abs(deltaY) > 2) {
+            hasDragged = true;
+          }
+
           const rotationY = deltaX * 0.005;
           const rotationX = deltaY * 0.005;
           
@@ -157,7 +167,7 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects, onActiveProject
     };
 
     const onClick = () => {
-        if(intersected && intersected.userData.project.liveLink && !isMouseDown) {
+        if(intersected && intersected.userData.project.liveLink) {
             window.open(intersected.userData.project.liveLink, '_blank');
         }
     }
@@ -166,7 +176,6 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects, onActiveProject
     currentMount.addEventListener('mouseup', onMouseUp);
     currentMount.addEventListener('mouseleave', onMouseUp);
     currentMount.addEventListener('mousemove', onMouseMove);
-    currentMount.addEventListener('click', onClick);
 
     const onWindowResize = () => {
       if(currentMount) {
@@ -178,6 +187,8 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects, onActiveProject
     window.addEventListener('resize', onWindowResize);
     
     let animationFrameId: number;
+    const accentThreeColor = new THREE.Color(`hsl(${themeColors.accent})`);
+
     const animate = () => {
         animationFrameId = requestAnimationFrame(animate);
 
@@ -189,12 +200,6 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects, onActiveProject
         raycaster.setFromCamera(mouse, camera);
         const intersects = raycaster.intersectObjects(projectGroup.children);
         
-        const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--primary');
-        const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent');
-        
-        const primaryThreeColor = new THREE.Color(`hsl(${primaryColor})`);
-        const accentThreeColor = new THREE.Color(`hsl(${accentColor})`);
-
         projectGroup.children.forEach(child => {
             if (intersected !== child) {
               ((child as THREE.Mesh).material as THREE.MeshBasicMaterial).color.set(primaryThreeColor);
@@ -231,7 +236,6 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects, onActiveProject
         currentMount.removeEventListener('mouseup', onMouseUp);
         currentMount.removeEventListener('mouseleave', onMouseUp);
         currentMount.removeEventListener('mousemove', onMouseMove);
-        currentMount.removeEventListener('click', onClick);
         if (renderer.domElement.parentNode === currentMount) {
           currentMount.removeChild(renderer.domElement);
         }
@@ -245,5 +249,3 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects, onActiveProject
 };
 
 export default ProjectSphere;
-
-    
