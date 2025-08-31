@@ -46,7 +46,7 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects, onActiveProject
         positions[i3 + 1] = y;
         positions[i3 + 2] = z;
         
-        color.setHSL(0.7 + Math.random() * 0.1, 0.7, 0.5 + Math.random() * 0.2);
+        color.setHSL(0.3 + Math.random() * 0.1, 0.7, 0.5 + Math.random() * 0.2);
         colors[i3] = color.r;
         colors[i3 + 1] = color.g;
         colors[i3 + 2] = color.b;
@@ -69,7 +69,7 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects, onActiveProject
     scene.add(projectGroup);
 
     const geometry = new THREE.SphereGeometry(0.05, 16, 16);
-    const material = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const material = new THREE.MeshBasicMaterial({ color: 0x00ff00 });
 
     projects.forEach((project, i) => {
       const phi = Math.acos(-1 + (2 * i) / projects.length);
@@ -160,15 +160,15 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects, onActiveProject
         if (intersects.length > 0) {
             if (intersected !== intersects[0].object) {
                 if (intersected) {
-                    (intersected as THREE.Mesh).material.color.setHex(0xffffff);
+                    (intersected as THREE.Mesh).material.color.setHex(0x00ff00);
                 }
                 intersected = intersects[0].object;
-                (intersected as THREE.Mesh).material.color.setHex(0x00ff00);
+                (intersected as THREE.Mesh).material.color.setHex(0x00ff80);
                 onActiveProjectChange(intersected.userData.project);
             }
         } else {
             if (intersected) {
-                (intersected as THREE.Mesh).material.color.setHex(0xffffff);
+                (intersected as THREE.Mesh).material.color.setHex(0x00ff00);
             }
             intersected = null;
             onActiveProjectChange(null);
