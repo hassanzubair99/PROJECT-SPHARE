@@ -6,7 +6,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { Button } from "@/components/ui/button";
 import { ExternalLink } from "lucide-react";
 
-interface Project {
+export interface Project {
   title: string;
   liveLink: string;
   image: {

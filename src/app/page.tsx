@@ -1,33 +1,99 @@
-import ProjectCard from "@/components/project-card";
+import ProjectSphere from "@/components/project-sphere";
 
 const projects = [
   {
-    title: "🍳 Recipes App",
-    liveLink: "https://recipies-jade.vercel.app/",
+    title: "Resume Builder",
+    liveLink: "https://i.ibb.co/p95QcnV/Screenshot-2025-08-07-233900.png",
     image: {
-      src: "https://picsum.photos/400/300",
-      alt: "Recipes App",
+      src: "https://i.ibb.co/p95QcnV/Screenshot-2025-08-07-233900.png",
+      alt: "Resume Builder",
       width: 400,
       height: 300,
-      "data-ai-hint": "food recipe",
+      "data-ai-hint": "resume builder",
     },
   },
   {
-    title: "🛒 E-Commerce Website",
-    liveLink: "https://e-commerce-zeta-one-62.vercel.app/",
+    title: "BANDAGE - E-COMMERCE",
+    liveLink: "https://i.ibb.co/rGb7ScP7/Screenshot-2025-08-07-211807.png",
     image: {
-      src: "https://picsum.photos/400/300",
-      alt: "E-Commerce Website",
+      src: "https://i.ibb.co/rGb7ScP7/Screenshot-2025-08-07-211807.png",
+      alt: "BANDAGE - E-COMMERCE",
       width: 400,
       height: 300,
-      "data-ai-hint": "online shopping",
+      "data-ai-hint": "ecommerce website",
     },
   },
   {
-    title: "🌐 Net Speed Checker",
-    liveLink: "https://net-speed-checker.vercel.app/",
+    title: "Crimson Stream",
+    liveLink: "https://i.ibb.co/kV0ptXhV/Screenshot-2025-08-08-022936.png",
     image: {
-      src: "https://picsum.photos/400/300",
+      src: "https://i.ibb.co/kV0ptXhV/Screenshot-2025-08-08-022936.png",
+      alt: "Crimson Stream",
+      width: 400,
+      height: 300,
+      "data-ai-hint": "streaming service",
+    },
+  },
+  {
+    title: "Guardian Angle",
+    liveLink: "https://i.ibb.co/93b9PdYy/Screenshot-2025-08-08-150238.png",
+    image: {
+      src: "https://i.ibb.co/93b9PdYy/Screenshot-2025-08-08-150238.png",
+      alt: "Guardian Angle",
+      width: 400,
+      height: 300,
+      "data-ai-hint": "security app",
+    },
+  },
+  {
+    title: "TaskCraft 3D",
+    liveLink: "https://i.ibb.co/M5P7DvHh/Screenshot-2025-08-28-180916.png",
+    image: {
+      src: "https://i.ibb.co/M5P7DvHh/Screenshot-2025-08-28-180916.png",
+      alt: "TaskCraft 3D",
+      width: 400,
+      height: 300,
+      "data-ai-hint": "task manager",
+    },
+  },
+  {
+    title: "Culinaria",
+    liveLink: "https://i.ibb.co/Hpk2fDDv/Screenshot-2025-08-28-190508.png",
+    image: {
+      src: "https://i.ibb.co/Hpk2fDDv/Screenshot-2025-08-28-190508.png",
+      alt: "Culinaria",
+      width: 400,
+      height: 300,
+      "data-ai-hint": "recipe app",
+    },
+  },
+  {
+    title: "Kidz Knowledge",
+    liveLink: "https://i.ibb.co/SDgj43Dj/Screenshot-2025-08-28-190805.png",
+    image: {
+      src: "https://i.ibb.co/SDgj43Dj/Screenshot-2025-08-28-190805.png",
+      alt: "Kidz Knowledge",
+      width: 400,
+      height: 300,
+      "data-ai-hint": "kids learning",
+    },
+  },
+  {
+    title: "E-commerce Platform",
+    liveLink: "https://i.ibb.co/0RgdNqmf/Screenshot-2025-08-29-175921.png",
+    image: {
+      src: "https://i.ibb.co/0RgdNqmf/Screenshot-2025-08-29-175921.png",
+      alt: "E-commerce Platform",
+      width: 400,
+      height: 300,
+      "data-ai-hint": "online store",
+    },
+  },
+  {
+    title: "Net Speed Checker",
+    liveLink: "https://i.ibb.co/r2L0rdBj/Screenshot-2025-08-29-180144.png",
+    image: {
+      src: "https://i.ibb.co/r2L0rdBj/Screenshot-2025-08-29-180144.png",
       alt: "Net Speed Checker",
       width: 400,
       height: 300,
@@ -35,36 +101,14 @@ const projects = [
     },
   },
   {
-    title: "🎵 Spotify Clone",
-    liveLink: "https://spotify-clone-hteg.vercel.app/home",
+    title: "Spotify Clone",
+    liveLink: "https://i.ibb.co/d4wcyKfG/Screenshot-2025-08-29-180414.png",
     image: {
-      src: "https://picsum.photos/400/300",
+      src: "https://i.ibb.co/d4wcyKfG/Screenshot-2025-08-29-180414.png",
       alt: "Spotify Clone",
       width: 400,
       height: 300,
       "data-ai-hint": "music player",
-    },
-  },
-  {
-    title: "✅ Animated To-Do List",
-    liveLink: "https://todolist-animated.vercel.app/",
-    image: {
-      src: "https://picsum.photos/400/300",
-      alt: "Animated To-Do List",
-      width: 400,
-      height: 300,
-      "data-ai-hint": "task list",
-    },
-  },
-  {
-    title: "🎓 Kidz Knowledge Learning App",
-    liveLink: "https://kidz-knowledge.vercel.app/",
-    image: {
-      src: "https://picsum.photos/400/300",
-      alt: "Kidz Knowledge Learning App",
-      width: 400,
-      height: 300,
-      "data-ai-hint": "kids learning",
     },
   },
 ];
@@ -78,13 +122,11 @@ export default function Home() {
             My Projects
           </h1>
           <p className="text-lg text-muted-foreground">
-            A collection of my recent work.
+            An interactive showcase of my work.
           </p>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {projects.map((project, index) => (
-            <ProjectCard key={index} project={project} />
-          ))}
+        <div className="w-full h-[600px]">
+          <ProjectSphere projects={projects} />
         </div>
       </div>
     </main>
