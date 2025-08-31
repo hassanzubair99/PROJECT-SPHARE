@@ -11,6 +11,7 @@ interface ProjectSphereProps {
 const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects, onActiveProjectChange }) => {
   const mountRef = useRef<HTMLDivElement>(null);
   const isAutoRotating = useRef(true);
+  const rotationSpeed = useRef(0.0005);
 
   useEffect(() => {
     if (!mountRef.current) return;
@@ -46,7 +47,7 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects, onActiveProject
         positions[i3 + 1] = y;
         positions[i3 + 2] = z;
         
-        color.setHSL(0.3 + Math.random() * 0.1, 0.7, 0.5 + Math.random() * 0.2);
+        color.setHSL(Math.random(), 0.7, 0.7);
         colors[i3] = color.r;
         colors[i3 + 1] = color.g;
         colors[i3 + 2] = color.b;
@@ -59,7 +60,8 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects, onActiveProject
         size: 0.015,
         vertexColors: true,
         transparent: true,
-        opacity: 0.8
+        opacity: 0.8,
+        blending: THREE.AdditiveBlending,
     });
 
     const particleSystem = new THREE.Points(particles, particleMaterial);
@@ -69,7 +71,7 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects, onActiveProject
     scene.add(projectGroup);
 
     const geometry = new THREE.SphereGeometry(0.05, 16, 16);
-    const material = new THREE.MeshBasicMaterial({ color: 0x00ff00 });
+    const material = new THREE.MeshBasicMaterial();
 
     projects.forEach((project, i) => {
       const phi = Math.acos(-1 + (2 * i) / projects.length);
@@ -79,7 +81,8 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects, onActiveProject
       const y = 1.5 * Math.sin(theta) * Math.sin(phi);
       const z = 1.5 * Math.cos(phi);
 
-      const sphere = new THREE.Mesh(geometry, material.clone());
+      const sphereMaterial = material.clone() as THREE.MeshBasicMaterial;
+      const sphere = new THREE.Mesh(geometry, sphereMaterial);
       sphere.position.set(x, y, z);
       sphere.userData = { project };
       projectGroup.add(sphere);
@@ -99,7 +102,6 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects, onActiveProject
 
     const onMouseUp = () => {
         isMouseDown = false;
-        isAutoRotating.current = true;
     }
     
     const onMouseMove = (event: MouseEvent) => {
@@ -115,11 +117,14 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects, onActiveProject
           const deltaX = currentMouseX - lastMousePosition.x;
           const deltaY = currentMouseY - lastMousePosition.y;
 
-          projectGroup.rotation.y += deltaX * 0.005;
-          projectGroup.rotation.x += deltaY * 0.005;
-          particleSystem.rotation.y += deltaX * 0.005;
-          particleSystem.rotation.x += deltaY * 0.005;
-
+          const rotationY = deltaX * 0.005;
+          const rotationX = deltaY * 0.005;
+          
+          projectGroup.rotation.y += rotationY;
+          projectGroup.rotation.x += rotationX;
+          particleSystem.rotation.y += rotationY;
+          particleSystem.rotation.x += rotationX;
+          
           lastMousePosition = { x: currentMouseX, y: currentMouseY };
       }
     };
@@ -150,25 +155,35 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects, onActiveProject
         animationFrameId = requestAnimationFrame(animate);
 
         if (isAutoRotating.current && !isMouseDown) {
-            projectGroup.rotation.y += 0.0005;
-            particleSystem.rotation.y += 0.0005;
+            projectGroup.rotation.y += rotationSpeed.current;
+            particleSystem.rotation.y += rotationSpeed.current;
         }
 
         raycaster.setFromCamera(mouse, camera);
         const intersects = raycaster.intersectObjects(projectGroup.children);
+        
+        const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--primary');
+        const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent');
+        
+        const primaryThreeColor = new THREE.Color(`hsl(${primaryColor})`);
+        const accentThreeColor = new THREE.Color(`hsl(${accentColor})`);
+
+        projectGroup.children.forEach(child => {
+            ((child as THREE.Mesh).material as THREE.MeshBasicMaterial).color.set(primaryThreeColor);
+        });
 
         if (intersects.length > 0) {
             if (intersected !== intersects[0].object) {
                 if (intersected) {
-                    (intersected as THREE.Mesh).material.color.setHex(0x00ff00);
+                    ((intersected as THREE.Mesh).material as THREE.MeshBasicMaterial).color.set(primaryThreeColor);
                 }
                 intersected = intersects[0].object;
-                (intersected as THREE.Mesh).material.color.setHex(0x00ff80);
+                ((intersected as THREE.Mesh).material as THREE.MeshBasicMaterial).color.set(accentThreeColor);
                 onActiveProjectChange(intersected.userData.project);
             }
         } else {
             if (intersected) {
-                (intersected as THREE.Mesh).material.color.setHex(0x00ff00);
+                ((intersected as THREE.Mesh).material as THREE.MeshBasicMaterial).color.set(primaryThreeColor);
             }
             intersected = null;
             onActiveProjectChange(null);

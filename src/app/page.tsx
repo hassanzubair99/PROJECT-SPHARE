@@ -4,6 +4,7 @@ import { useState } from "react";
 import ProjectSphere from "@/components/project-sphere";
 import { Project } from "@/components/project-card";
 import PixelatedText from "@/components/pixelated-text";
+import ThemeChanger from "@/components/theme-changer";
 
 const projects: Project[] = [
   {
@@ -101,6 +102,7 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-background text-foreground">
+      <ThemeChanger />
       <div className="container mx-auto px-4 py-12">
         <div className="text-center mb-12 h-20">
           <PixelatedText
