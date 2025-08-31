@@ -31,7 +31,7 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects }) => {
         tex.needsUpdate = true;
       });
       const material = new THREE.MeshBasicMaterial({ map: texture, transparent: true, side: THREE.DoubleSide });
-      const geometry = new THREE.CircleGeometry(100, 64);
+      const geometry = new THREE.PlaneGeometry(200, 150);
       const object = new THREE.Mesh(geometry, material);
 
       object.userData = { url: project.liveLink };
