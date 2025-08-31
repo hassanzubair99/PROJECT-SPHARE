@@ -13,9 +13,32 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects, onActiveProject
   const isAutoRotating = useRef(true);
   const rotationSpeed = useRef(0.0005);
   const particleSystemRef = useRef<THREE.Points>();
+  const [themeColors, setThemeColors] = useState({ primary: '', accent: '' });
 
   useEffect(() => {
-    if (!mountRef.current) return;
+    const updateThemeColors = () => {
+      const primary = getComputedStyle(document.documentElement).getPropertyValue('--primary');
+      const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent');
+      setThemeColors({ primary, accent });
+    };
+
+    updateThemeColors();
+
+    const observer = new MutationObserver((mutations) => {
+      mutations.forEach((mutation) => {
+        if (mutation.type === 'attributes' && mutation.attributeName === 'style') {
+          updateThemeColors();
+        }
+      });
+    });
+
+    observer.observe(document.documentElement, { attributes: true });
+
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!mountRef.current || !themeColors.primary) return;
 
     const currentMount = mountRef.current;
     const scene = new THREE.Scene();
@@ -73,7 +96,9 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects, onActiveProject
     scene.add(projectGroup);
 
     const geometry = new THREE.SphereGeometry(0.05, 16, 16);
-    const material = new THREE.MeshBasicMaterial();
+    
+    const primaryThreeColor = new THREE.Color(`hsl(${themeColors.primary})`);
+    const material = new THREE.MeshBasicMaterial({ color: primaryThreeColor });
 
     projects.forEach((project, i) => {
       const phi = Math.acos(-1 + (2 * i) / projects.length);
@@ -171,7 +196,9 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects, onActiveProject
         const accentThreeColor = new THREE.Color(`hsl(${accentColor})`);
 
         projectGroup.children.forEach(child => {
-            ((child as THREE.Mesh).material as THREE.MeshBasicMaterial).color.set(primaryThreeColor);
+            if (intersected !== child) {
+              ((child as THREE.Mesh).material as THREE.MeshBasicMaterial).color.set(primaryThreeColor);
+            }
         });
 
         if (intersects.length > 0) {
@@ -210,7 +237,7 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects, onActiveProject
         }
       }
     };
-  }, [projects, onActiveProjectChange]);
+  }, [projects, onActiveProjectChange, themeColors]);
 
   return (
     <div ref={mountRef} className="w-full h-full relative cursor-grab active:cursor-grabbing" />
@@ -218,3 +245,5 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects, onActiveProject
 };
 
 export default ProjectSphere;
+
+    
