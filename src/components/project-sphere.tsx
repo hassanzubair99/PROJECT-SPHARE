@@ -11,6 +11,7 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects }) => {
   const mountRef = useRef<HTMLDivElement>(null);
   const [activeProject, setActiveProject] = useState<Project | null>(null);
   const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 });
+  const isAutoRotating = useRef(true);
 
   useEffect(() => {
     if (!mountRef.current) return;
@@ -93,6 +94,7 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects }) => {
     
     const onMouseDown = (event: MouseEvent) => {
         isMouseDown = true;
+        isAutoRotating.current = false;
         lastMousePosition = { x: event.clientX, y: event.clientY };
     }
 
@@ -124,7 +126,7 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects }) => {
     };
 
     const onClick = () => {
-        if(intersected && intersected.userData.project.liveLink) {
+        if(intersected && intersected.userData.project.liveLink && !isMouseDown) {
             window.open(intersected.userData.project.liveLink, '_blank');
         }
     }
@@ -147,6 +149,11 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects }) => {
     let animationFrameId: number;
     const animate = () => {
         animationFrameId = requestAnimationFrame(animate);
+
+        if (isAutoRotating.current && !isMouseDown) {
+            projectGroup.rotation.y += 0.0005;
+            particleSystem.rotation.y += 0.0005;
+        }
 
         raycaster.setFromCamera(mouse, camera);
         const intersects = raycaster.intersectObjects(projectGroup.children);
