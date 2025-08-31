@@ -5,12 +5,11 @@ import { Project } from './project-card';
 
 interface ProjectSphereProps {
   projects: Project[];
+  onActiveProjectChange: (project: Project | null) => void;
 }
 
-const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects }) => {
+const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects, onActiveProjectChange }) => {
   const mountRef = useRef<HTMLDivElement>(null);
-  const [activeProject, setActiveProject] = useState<Project | null>(null);
-  const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 });
   const isAutoRotating = useRef(true);
 
   useEffect(() => {
@@ -100,6 +99,7 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects }) => {
 
     const onMouseUp = () => {
         isMouseDown = false;
+        isAutoRotating.current = true;
     }
     
     const onMouseMove = (event: MouseEvent) => {
@@ -110,7 +110,6 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects }) => {
 
       mouse.x = ((currentMouseX - rect.left) / rect.width) * 2 - 1;
       mouse.y = -((currentMouseY - rect.top) / rect.height) * 2 + 1;
-      setTooltipPosition({ x: currentMouseX, y: currentMouseY });
 
       if (isMouseDown) {
           const deltaX = currentMouseX - lastMousePosition.x;
@@ -165,14 +164,14 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects }) => {
                 }
                 intersected = intersects[0].object;
                 (intersected as THREE.Mesh).material.color.setHex(0x00ff00);
-                setActiveProject(intersected.userData.project);
+                onActiveProjectChange(intersected.userData.project);
             }
         } else {
             if (intersected) {
                 (intersected as THREE.Mesh).material.color.setHex(0xffffff);
             }
             intersected = null;
-            setActiveProject(null);
+            onActiveProjectChange(null);
         }
 
         renderer.render(scene, camera);
@@ -194,23 +193,10 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects }) => {
         }
       }
     };
-  }, [projects]);
+  }, [projects, onActiveProjectChange]);
 
   return (
-    <div ref={mountRef} className="w-full h-full relative cursor-grab active:cursor-grabbing">
-      {activeProject && (
-        <div 
-          className="absolute p-2 bg-popover text-popover-foreground rounded-md shadow-lg pointer-events-none"
-          style={{ 
-            left: tooltipPosition.x, 
-            top: tooltipPosition.y,
-            transform: 'translate(10px, -50%)' 
-          }}
-        >
-          {activeProject.title}
-        </div>
-      )}
-    </div>
+    <div ref={mountRef} className="w-full h-full relative cursor-grab active:cursor-grabbing" />
   );
 };
 

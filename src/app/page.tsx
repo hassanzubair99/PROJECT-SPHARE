@@ -1,7 +1,11 @@
+"use client";
 
+import { useState } from "react";
 import ProjectSphere from "@/components/project-sphere";
+import { Project } from "@/components/project-card";
+import PixelatedText from "@/components/pixelated-text";
 
-const projects = [
+const projects: Project[] = [
   {
     title: "Culinaria (Recipes App)",
     liveLink: "https://recipies-jade.vercel.app/",
@@ -93,19 +97,22 @@ const projects = [
 ];
 
 export default function Home() {
+  const [activeProject, setActiveProject] = useState<Project | null>(null);
+
   return (
     <main className="min-h-screen bg-background text-foreground">
       <div className="container mx-auto px-4 py-12">
-        <div className="text-center mb-12">
-          <h1 className="text-4xl md:text-5xl font-bold text-primary mb-2">
-            My Portfolio
-          </h1>
+        <div className="text-center mb-12 h-20">
+          <PixelatedText
+            text={activeProject ? activeProject.title : "My Portfolio"}
+            className="text-4xl md:text-5xl font-bold text-primary mb-2"
+          />
           <p className="text-lg text-muted-foreground">
             An interactive showcase of my work.
           </p>
         </div>
         <div className="w-full h-[600px]">
-          <ProjectSphere projects={projects} />
+          <ProjectSphere projects={projects} onActiveProjectChange={setActiveProject} />
         </div>
       </div>
     </main>
