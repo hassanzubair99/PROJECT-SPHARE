@@ -246,11 +246,13 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects, onActiveProject
                     onActiveProjectChange(intersected.userData.project);
                 }
             } else {
-                if (intersected && primaryColorRef.current) {
-                    ((intersected as THREE.Mesh).material as THREE.MeshBasicMaterial).color.set(primaryColorRef.current);
+                if (intersected) {
+                    if (primaryColorRef.current) {
+                        ((intersected as THREE.Mesh).material as THREE.MeshBasicMaterial).color.set(primaryColorRef.current);
+                    }
+                    intersected = null;
+                    onActiveProjectChange(null);
                 }
-                intersected = null;
-                onActiveProjectChange(null);
             }
         }
 
@@ -272,7 +274,7 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects, onActiveProject
         }
       }
     };
-  }, [projects, onActiveProjectChange, themeColors]);
+  }, [projects, onActiveProjectChange]);
 
   return (
     <div ref={mountRef} className="w-full h-full relative cursor-grab active:cursor-grabbing" />

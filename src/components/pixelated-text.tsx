@@ -36,14 +36,15 @@ const PixelatedText: React.FC<PixelatedTextProps> = ({ text, className }) => {
       ctx.scale(dpr, dpr);
       ctx.imageSmoothingEnabled = false;
 
+      const style = getComputedStyle(document.documentElement);
+      const primaryColor = style.getPropertyValue('--primary').trim();
+
       const fontSize = parseInt(getComputedStyle(parent).fontSize, 10);
       ctx.font = `bold ${fontSize}px "Press Start 2P", monospace`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       
-      const computedStyle = getComputedStyle(parent);
-      const textColor = computedStyle.color;
-      ctx.fillStyle = textColor;
+      ctx.fillStyle = `hsl(${primaryColor})`;
 
       const x = width / 2;
       const y = height / 2;
@@ -62,7 +63,7 @@ const PixelatedText: React.FC<PixelatedTextProps> = ({ text, className }) => {
         tempCtx.font = ctx.font;
         tempCtx.textAlign = 'center';
         tempCtx.textBaseline = 'middle';
-        tempCtx.fillStyle = textColor;
+        tempCtx.fillStyle = `hsl(${primaryColor})`;
         tempCtx.fillText(textToDraw, tempCanvas.width / 2, tempCanvas.height / 2);
 
         ctx.clearRect(0, 0, width, height);
@@ -78,6 +79,14 @@ const PixelatedText: React.FC<PixelatedTextProps> = ({ text, className }) => {
       }
     };
 
+    const observer = new MutationObserver(() => {
+        if (animationFrameId.current) {
+            cancelAnimationFrame(animationFrameId.current);
+        }
+        animate();
+    });
+    observer.observe(document.documentElement, {attributes: true, attributeFilter: ['style', 'class']})
+
     if (animationFrameId.current) {
         cancelAnimationFrame(animationFrameId.current);
     }
@@ -89,6 +98,7 @@ const PixelatedText: React.FC<PixelatedTextProps> = ({ text, className }) => {
       if (animationFrameId.current) {
         cancelAnimationFrame(animationFrameId.current);
       }
+      observer.disconnect();
     };
   }, [text]);
 
