@@ -147,17 +147,6 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects }) => {
     let animationFrameId: number;
     const animate = () => {
         animationFrameId = requestAnimationFrame(animate);
-        
-        if (!isMouseDown) {
-          const targetRotationY = mouse.x * 0.2;
-          const targetRotationX = mouse.y * 0.2;
-
-          particleSystem.rotation.y += (targetRotationY - particleSystem.rotation.y) * 0.02;
-          particleSystem.rotation.x += (targetRotationX - particleSystem.rotation.x) * 0.02;
-          projectGroup.rotation.y += (targetRotationY - projectGroup.rotation.y) * 0.02;
-          projectGroup.rotation.x += (targetRotationX - projectGroup.rotation.x) * 0.02;
-        }
-
 
         raycaster.setFromCamera(mouse, camera);
         const intersects = raycaster.intersectObjects(projectGroup.children);
