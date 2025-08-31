@@ -28,11 +28,18 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects }) => {
     const textureLoader = new THREE.TextureLoader();
     textureLoader.setCrossOrigin('anonymous');
 
+    const lineMaterial = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.2 });
+    const lineGeometry = new THREE.BufferGeometry();
+    const linePositions = new Float32Array(projects.length * projects.length * 3);
+    const lines = new THREE.LineSegments(lineGeometry, lineMaterial);
+    scene.add(lines);
+
     projects.forEach((project) => {
       const texture = textureLoader.load(project.image.src, undefined, undefined, (err) => {
         console.error('An error happened.', err)
       });
-      const material = new THREE.MeshBasicMaterial({ map: texture, transparent: true, side: THREE.DoubleSide });
+      texture.colorSpace = THREE.SRGBColorSpace;
+      const material = new THREE.MeshBasicMaterial({ map: texture, transparent: true, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
       const geometry = new THREE.PlaneGeometry(200, 150);
       const object = new THREE.Mesh(geometry, material);
       object.userData = { url: project.liveLink };
@@ -124,7 +131,27 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects }) => {
         camera.position.x += (mouseX - camera.position.x) * 0.05;
         camera.position.y += (-mouseY - camera.position.y) * 0.05;
         camera.lookAt(scene.position);
-        scene.rotation.y += 0.001;
+        scene.rotation.y += 0.0005;
+
+        let posIndex = 0;
+        for (let i = 0; i < objects.length; i++) {
+          for (let j = i + 1; j < objects.length; j++) {
+            const pos1 = objects[i].position;
+            const pos2 = objects[j].position;
+            if (pos1.distanceTo(pos2) < 500) {
+              linePositions[posIndex++] = pos1.x;
+              linePositions[posIndex++] = pos1.y;
+              linePositions[posIndex++] = pos1.z;
+              linePositions[posIndex++] = pos2.x;
+              linePositions[posIndex++] = pos2.y;
+              linePositions[posIndex++] = pos2.z;
+            }
+          }
+        }
+        lineGeometry.setAttribute('position', new THREE.BufferAttribute(linePositions, 3));
+        lineGeometry.setDrawRange(0, posIndex / 3);
+        lineGeometry.attributes.position.needsUpdate = true;
+
         renderer.render(scene, camera);
     };
 
