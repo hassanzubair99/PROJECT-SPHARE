@@ -12,6 +12,7 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects, onActiveProject
   const mountRef = useRef<HTMLDivElement>(null);
   const isAutoRotating = useRef(true);
   const rotationSpeed = useRef(0.0005);
+  const particleSystemRef = useRef<THREE.Points>();
 
   useEffect(() => {
     if (!mountRef.current) return;
@@ -66,6 +67,7 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects, onActiveProject
 
     const particleSystem = new THREE.Points(particles, particleMaterial);
     scene.add(particleSystem);
+    particleSystemRef.current = particleSystem;
 
     const projectGroup = new THREE.Group();
     scene.add(projectGroup);

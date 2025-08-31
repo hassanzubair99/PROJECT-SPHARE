@@ -10,6 +10,7 @@ interface PixelatedTextProps {
 const PixelatedText: React.FC<PixelatedTextProps> = ({ text, className }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationFrameId = useRef<number>();
+  const lastText = useRef<string>(text);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -29,52 +30,49 @@ const PixelatedText: React.FC<PixelatedTextProps> = ({ text, className }) => {
       if (!parent) return;
 
       const { width, height } = parent.getBoundingClientRect();
-      canvas.width = width * devicePixelRatio;
-      canvas.height = height * devicePixelRatio;
-      ctx.scale(devicePixelRatio, devicePixelRatio);
-      ctx.clearRect(0, 0, width, height);
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.scale(dpr, dpr);
+      ctx.imageSmoothingEnabled = false;
 
       const fontSize = parseInt(getComputedStyle(parent).fontSize, 10);
-      ctx.font = `bold ${fontSize}px ${getComputedStyle(parent).fontFamily}`;
+      ctx.font = `bold ${fontSize}px "Press Start 2P", monospace`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       
-      // Get text color from parent element
       const computedStyle = getComputedStyle(parent);
       const textColor = computedStyle.color;
       ctx.fillStyle = textColor;
 
-
-      const metrics = ctx.measureText(textToDraw);
-      const textWidth = metrics.width;
-      const textHeight = fontSize;
       const x = width / 2;
       const y = height / 2;
       
-      ctx.fillText(textToDraw, x, y);
+      const pixelSize = Math.max(1, 15 - Math.floor(time / 4));
 
-      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const data = imageData.data;
-      ctx.clearRect(0, 0, width, height);
+      if (pixelSize > 1) {
+        // Draw low-res version for pixelation effect
+        const tempCanvas = document.createElement('canvas');
+        const tempCtx = tempCanvas.getContext('2d');
+        if (!tempCtx) return;
 
-      const pixelSize = Math.max(1, 10 - Math.floor(time / 8));
+        tempCanvas.width = width / pixelSize;
+        tempCanvas.height = height / pixelSize;
+        tempCtx.imageSmoothingEnabled = false;
+        tempCtx.font = ctx.font;
+        tempCtx.textAlign = 'center';
+        tempCtx.textBaseline = 'middle';
+        tempCtx.fillStyle = textColor;
+        tempCtx.fillText(textToDraw, tempCanvas.width / 2, tempCanvas.height / 2);
 
-      for (let j = 0; j < canvas.height; j += pixelSize) {
-        for (let i = 0; i < canvas.width; i += pixelSize) {
-          const index = (i + j * canvas.width) * 4;
-          if (data[index + 3] > 128) {
-            const r = data[index];
-            const g = data[index + 1];
-            const b = data[index + 2];
-            ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
-            ctx.fillRect(i / devicePixelRatio, j / devicePixelRatio, pixelSize, pixelSize);
-          }
-        }
-      }
+        ctx.clearRect(0, 0, width, height);
+        ctx.drawImage(tempCanvas, 0, 0, width, height);
 
-      if (pixelSize === 1 && animationFrameId.current) {
-         cancelAnimationFrame(animationFrameId.current);
-         // Keep the final text rendered
+      } else {
+         if (animationFrameId.current) {
+            cancelAnimationFrame(animationFrameId.current);
+         }
+         // Final high-res render
          ctx.clearRect(0, 0, width, height);
          ctx.fillText(textToDraw, x, y);
       }
@@ -84,6 +82,8 @@ const PixelatedText: React.FC<PixelatedTextProps> = ({ text, className }) => {
         cancelAnimationFrame(animationFrameId.current);
     }
     animate();
+    lastText.current = text;
+
 
     return () => {
       if (animationFrameId.current) {
