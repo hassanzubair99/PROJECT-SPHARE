@@ -2,7 +2,6 @@
 import React, { useRef, useEffect, useState } from 'react';
 import * as THREE from 'three';
 import { Project } from './project-card';
-import Link from 'next/link';
 
 interface ProjectSphereProps {
   projects: Project[];
@@ -26,6 +25,46 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects }) => {
     renderer.setPixelRatio(window.devicePixelRatio);
     currentMount.appendChild(renderer.domElement);
     
+    // Particle system for the background sphere
+    const particleCount = 5000;
+    const particles = new THREE.BufferGeometry();
+    const positions = new Float32Array(particleCount * 3);
+    const colors = new Float32Array(particleCount * 3);
+    const color = new THREE.Color();
+
+    for (let i = 0; i < particleCount; i++) {
+        const phi = Math.acos(-1 + (2 * i) / particleCount);
+        const theta = Math.sqrt(particleCount * Math.PI) * phi;
+        
+        const x = 1.5 * Math.cos(theta) * Math.sin(phi);
+        const y = 1.5 * Math.sin(theta) * Math.sin(phi);
+        const z = 1.5 * Math.cos(phi);
+
+        positions[i * 3] = x;
+        positions[i * 3 + 1] = y;
+        positions[i * 3 + 2] = z;
+        
+        color.setHSL(0.7 + Math.random() * 0.1, 0.7, 0.5 + Math.random() * 0.2);
+        colors[i * 3] = color.r;
+        colors[i * 3 + 1] = color.g;
+        colors[i * 3 + 2] = color.b;
+    }
+
+    particles.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    particles.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+    const particleMaterial = new THREE.PointsMaterial({
+        size: 0.015,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.8
+    });
+
+    const particleSystem = new THREE.Points(particles, particleMaterial);
+    scene.add(particleSystem);
+
+
+    // Project dots
     const projectGroup = new THREE.Group();
     scene.add(projectGroup);
 
@@ -80,6 +119,8 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects }) => {
     const animate = () => {
         animationFrameId = requestAnimationFrame(animate);
         
+        particleSystem.rotation.y += 0.0005;
+        particleSystem.rotation.x += 0.0002;
         projectGroup.rotation.y += 0.0005;
         projectGroup.rotation.x += 0.0002;
 
@@ -127,9 +168,9 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects }) => {
         <div 
           className="absolute p-2 bg-popover text-popover-foreground rounded-md shadow-lg pointer-events-none"
           style={{ 
-            left: tooltipPosition.x + 10, 
-            top: tooltipPosition.y + 10,
-            transform: 'translate(-50%, -50%)'
+            left: tooltipPosition.x, 
+            top: tooltipPosition.y,
+            transform: 'translate(10px, -50%)' 
           }}
         >
           {activeProject.title}
