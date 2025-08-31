@@ -86,7 +86,7 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects }) => {
     });
 
     const raycaster = new THREE.Raycaster();
-    const mouse = new THREE.Vector2();
+    const mouse = new THREE.Vector2(-100, -100); // Initialize off-screen
     let intersected: THREE.Object3D | null = null;
     
     const onMouseMove = (event: MouseEvent) => {
@@ -119,10 +119,15 @@ const ProjectSphere: React.FC<ProjectSphereProps> = ({ projects }) => {
     const animate = () => {
         animationFrameId = requestAnimationFrame(animate);
         
-        particleSystem.rotation.y += 0.0005;
-        particleSystem.rotation.x += 0.0002;
-        projectGroup.rotation.y += 0.0005;
-        projectGroup.rotation.x += 0.0002;
+        // Rotate based on mouse position
+        const targetRotationY = mouse.x * 0.5;
+        const targetRotationX = mouse.y * 0.5;
+
+        particleSystem.rotation.y += (targetRotationY - particleSystem.rotation.y) * 0.05;
+        particleSystem.rotation.x += (targetRotationX - particleSystem.rotation.x) * 0.05;
+        projectGroup.rotation.y += (targetRotationY - projectGroup.rotation.y) * 0.05;
+        projectGroup.rotation.x += (targetRotationX - projectGroup.rotation.x) * 0.05;
+
 
         raycaster.setFromCamera(mouse, camera);
         const intersects = raycaster.intersectObjects(projectGroup.children);
